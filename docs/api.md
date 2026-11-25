@@ -91,7 +91,11 @@ Não existe endpoint de login: o login continua **simulado** (busca por e-mail, 
 | PATCH | `/api/v1/task_group/{id}/archive` | — | 200 `{id}` | 404 |
 | DELETE | `/api/v1/task_group/{id}` | — | 200 `{id}` (apaga tarefas) | |
 
-Criar coluna **não** reindexa as outras: o front manda `position`.
+Criar coluna **não** reindexa as outras: o front manda `position` = maior posição + 1.
+Mover funciona como "ir para a posição X": a API empurra as colunas entre a posição
+antiga e a nova. Para mover uma casa, o front manda a `position` da coluna vizinha.
+As posições podem ficar com buracos (ex.: 0, 2), por isso o front ordena por `position`.
+⚠ Colunas arquivadas continuam ocupando posição e **não há rota para desarquivar coluna**.
 
 ## Tasks (cards): `/task` (sem /api/v1)
 
@@ -146,6 +150,8 @@ está em inglês ou falta.
 4. **Permissão por papel** só existe em projects e no DELETE de quadro; o resto aceita
    qualquer X-User-Id válido.
 5. PATCH/DELETE de subtarefa inexistente responde 200.
+6. **Duplicar quadro copia também as colunas arquivadas**, e elas aparecem ativas na cópia (bug do backend).
+7. **Desarquivar coluna** não existe: coluna arquivada some do quadro de vez.
 
 ## Histórico (branch `ref/revision`, sem as correções)
 

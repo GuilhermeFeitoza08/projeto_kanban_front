@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { ProjectCard } from "@/components/projects/ProjectCard";
-import { ProjectFormModal } from "@/components/projects/ProjectFormModal";
+import { NameFormModal } from "@/components/ui/NameFormModal";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
+import { validateProjectName } from "@/lib/validation";
 import { projectsService } from "@/services/projectsService";
 import { getErrorMessage } from "@/types/appError";
 import type { Project } from "@/types/project";
@@ -135,11 +136,19 @@ export function Dashboard() {
       </div>
 
       {showCreate && (
-        <ProjectFormModal title="Novo projeto" onSave={handleCreate} onClose={() => setShowCreate(false)} />
+        <NameFormModal
+          title="Novo projeto"
+          label="Nome do projeto"
+          validate={validateProjectName}
+          onSave={handleCreate}
+          onClose={() => setShowCreate(false)}
+        />
       )}
       {renaming && (
-        <ProjectFormModal
+        <NameFormModal
           title="Renomear projeto"
+          label="Nome do projeto"
+          validate={validateProjectName}
           initialName={renaming.name}
           onSave={handleRename}
           onClose={() => setRenaming(null)}

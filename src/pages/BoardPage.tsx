@@ -1,0 +1,85 @@
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router";
+import { Board } from "@/components/kanban/Board";
+import { Alert } from "@/components/ui/Alert";
+import { boardsService } from "@/services/boardsService";
+import { projectsService } from "@/services/projectsService";
+import { getErrorMessage } from "@/types/appError";
+import type { Board as BoardType } from "@/types/board";
+import { canEdit, type ProjectDetails } from "@/types/project";
+
+// Tela 7: quadro Kanban, com o seletor para trocar de quadro.
+export function BoardPage() {
+  const { projectId = "", boardId = "" } = useParams();
+  const navigate = useNavigate();
+  const [project, setProject] = useState<ProjectDetails | null>(null);
+  const [boards, setBoards] = useState<BoardType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Carrega o projeto (nome e papel) e a lista de quadros para o seletor.
+  useEffect(() => {
+    Promise.all([projectsService.getById(projectId), boardsService.listByProject(projectId)])
+      .then(([projectData, boardsData]) => {
+        setProject(projectData);
+        setBoards(boardsData);
+      })
+      .catch((err) => setError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
+  }, [projectId]);
+
+  if (loading) return <p className="text-muted-foreground">Carregando quadro...</p>;
+
+  if (error || !project) {
+    return (
+      <section className="flex flex-col gap-4">
+        <Alert>{error || "Projeto não encontrado."}</Alert>
+        <Link to="/dashboard" className="text-sm text-primary hover:underline">
+          Voltar para o Dashboard
+        </Link>
+      </section>
+    );
+  }
+
+  const boardExists = boards.some((b) => b.id === boardId);
+
+  return (
+    <section className="flex min-w-0 flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          to={`/projetos/${projectId}?aba=quadros`}
+          aria-label="Voltar para o projeto"
+          className="rounded p-1 hover:bg-muted"
+        >
+          <ArrowLeft className="size-5" />
+        </Link>
+        <h1 className="truncate text-2xl font-bold">{project.name}</h1>
+
+        <label className="sr-only" htmlFor="board-select">
+          Quadro
+        </label>
+        <select
+          id="board-select"
+          value={boardId}
+          onChange={(e) => navigate(`/projetos/${projectId}/quadros/${e.target.value}`)}
+          className="h-9 rounded-lg border bg-card px-3 text-sm"
+        >
+          {!boardExists && <option value={boardId}>Quadro não encontrado</option>}
+          {boards.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {boardExists ? (
+        // key: ao trocar de quadro, o componente começa do zero (com "Carregando...").
+        <Board key={boardId} boardId={boardId} canEdit={canEdit(project.role)} />
+      ) : (
+        <Alert>Este quadro não existe ou foi excluído.</Alert>
+      )}
+    </section>
+  );
+}
