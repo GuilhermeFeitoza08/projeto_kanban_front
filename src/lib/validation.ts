@@ -44,3 +44,17 @@ export function validateProjectName(value: string): string | undefined {
   if (v.length < 3 || v.length > 100) return 'O nome deve ter de 3 a 100 caracteres.';
   return undefined;
 }
+
+export function validateBoardName(value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return 'Informe o nome do quadro.';
+  if (v.length < 3 || v.length > 30) return 'O nome deve ter de 3 a 30 caracteres.';
+  return undefined;
+}
+
+export function validateColumnName(value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return 'Informe o nome da coluna.';
+  if (v.length < 3 || v.length > 30) return 'O nome deve ter de 3 a 30 caracteres.';
+  return undefined;
+}

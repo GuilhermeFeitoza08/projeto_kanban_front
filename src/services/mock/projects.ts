@@ -23,6 +23,14 @@ export const mockProjectsService: ProjectsService = {
     return getProjects().filter((p) => p.ownerId === userId && p.archivedAt === null);
   },
 
+  async getById(id) {
+    await delay();
+    const project = getProjects().find((p) => p.id === id);
+    if (!project) throw { status: 404, message: "Projeto não encontrado" };
+    // No mock só existe o dono, então o papel é sempre OWNER.
+    return { ...project, role: "OWNER" };
+  },
+
   async listArchived(userId) {
     await delay();
     return getProjects()

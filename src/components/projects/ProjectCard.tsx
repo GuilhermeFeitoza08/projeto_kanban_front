@@ -1,4 +1,5 @@
 import { Archive, Pencil, Trash2 } from "lucide-react";
+import { Link } from "react-router";
 import { formatDate } from "@/lib/date";
 import type { Project } from "@/types/project";
 
@@ -31,7 +32,12 @@ export function ProjectCard({ project, isOwner, onRename, onArchive, onDelete }:
         </div>
       </div>
       <div>
-        <h3 className="font-semibold">{project.name}</h3>
+        {/* O nome leva para a tela do projeto. */}
+        <h3 className="font-semibold">
+          <Link to={`/projetos/${project.id}`} className="hover:text-primary hover:underline">
+            {project.name}
+          </Link>
+        </h3>
         <p className="text-xs text-muted-foreground">
           Criado em {formatDate(project.createdAt)}
         </p>

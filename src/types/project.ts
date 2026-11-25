@@ -1,3 +1,5 @@
+export type ProjectRole = "OWNER" | "ADMIN" | "MEMBER" | "VIEWER";
+
 // Projeto como vem de GET /api/v1/projects
 export type Project = {
   id: string;
@@ -12,3 +14,18 @@ export type ArchivedProject = {
   name: string;
   archivedAt: string;
 };
+
+// Detalhe de um projeto (GET /api/v1/projects/{id}), com o papel do usuário logado.
+export type ProjectDetails = {
+  id: string;
+  name: string;
+  ownerId: string;
+  role: ProjectRole;
+  createdAt: string;
+  archivedAt: string | null;
+};
+
+// Só OWNER e ADMIN podem editar o projeto, os quadros e as colunas.
+export function canEdit(role: ProjectRole): boolean {
+  return role === "OWNER" || role === "ADMIN";
+}

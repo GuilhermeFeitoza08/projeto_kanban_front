@@ -3,18 +3,19 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
-import { validateProjectName } from "@/lib/validation";
 import { getErrorMessage } from "@/types/appError";
 
-type ProjectFormModalProps = {
+type NameFormModalProps = {
   title: string;
+  label: string;
   initialName?: string;
+  validate: (value: string) => string | undefined;
   onSave: (name: string) => Promise<void>;
   onClose: () => void;
 };
 
-// Formulário usado para criar e para renomear projeto.
-export function ProjectFormModal({ title, initialName = "", onSave, onClose }: ProjectFormModalProps) {
+// Formulário com um campo de nome. Usado para criar/renomear projeto, quadro e coluna.
+export function NameFormModal({ title, label, initialName = "", validate, onSave, onClose }: NameFormModalProps) {
   const [name, setName] = useState(initialName);
   const [nameError, setNameError] = useState<string | undefined>();
   const [error, setError] = useState("");
@@ -22,7 +23,7 @@ export function ProjectFormModal({ title, initialName = "", onSave, onClose }: P
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const validation = validateProjectName(name);
+    const validation = validate(name);
     setNameError(validation);
     if (validation) return;
 
@@ -40,13 +41,7 @@ export function ProjectFormModal({ title, initialName = "", onSave, onClose }: P
     <Modal title={title} onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {error && <Alert>{error}</Alert>}
-        <Input
-          label="Nome do projeto"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={nameError}
-          autoFocus
-        />
+        <Input label={label} value={name} onChange={(e) => setName(e.target.value)} error={nameError} autoFocus />
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" className="h-9 px-4" onClick={onClose}>
             Cancelar

@@ -1,10 +1,11 @@
-import type { ArchivedProject, Project } from "@/types/project";
+import type { ArchivedProject, Project, ProjectDetails } from "@/types/project";
 import { dataSource } from "./config";
 import { httpProjectsService } from "./http/projects";
 import { mockProjectsService } from "./mock/projects";
 
 export type ProjectsService = {
   list(): Promise<Project[]>;
+  getById(id: string): Promise<ProjectDetails>;
   listArchived(userId: string): Promise<ArchivedProject[]>;
   create(name: string): Promise<void>;
   rename(id: string, name: string): Promise<void>;

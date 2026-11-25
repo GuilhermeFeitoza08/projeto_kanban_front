@@ -3,4 +3,6 @@
 export const dataSource = {
   users: "http",
   projects: "http",
+  boards: "http",
+  taskGroups: "http",
 };

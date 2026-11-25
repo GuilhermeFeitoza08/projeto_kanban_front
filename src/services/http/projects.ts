@@ -1,4 +1,4 @@
-import type { ArchivedProject, Project } from "@/types/project";
+import type { ArchivedProject, Project, ProjectDetails } from "@/types/project";
 import { api } from "../api";
 import type { ProjectsService } from "../projectsService";
 
@@ -9,6 +9,15 @@ export const httpProjectsService: ProjectsService = {
       params: { page: 0, size: 100 },
     });
     return response.data;
+  },
+
+  async getById(id) {
+    // A API chama o id de "projectId" aqui; trocamos para "id" como nos outros.
+    const response = await api.get<Omit<ProjectDetails, "id"> & { projectId: string }>(
+      `/api/v1/projects/${id}`,
+    );
+    const { projectId, ...rest } = response.data;
+    return { id: projectId, ...rest };
   },
 
   async listArchived(userId) {
