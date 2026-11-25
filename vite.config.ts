@@ -9,5 +9,15 @@ export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "src") },
   },
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    // Se a 5173 estiver ocupada, dá erro em vez de abrir em outra porta
+    // (o CORS do backend só aceita a 5173).
+    strictPort: true,
+    // Proxy: o front chama /api e /task e o Vite repassa para o backend.
+    proxy: {
+      "/api": "http://localhost:8080",
+      "/task": "http://localhost:8080",
+    },
+  },
 });

@@ -1,6 +1,6 @@
-import { NavLink } from 'react-router';
-import { FolderKanban, House, LogOut, User as UserIcon, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { NavLink } from "react-router";
+import { FolderKanban, House, LogOut, User as UserIcon, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type SidebarProps = {
   isOpen: boolean;
@@ -9,26 +9,26 @@ type SidebarProps = {
 };
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: House },
-  { to: '/projetos', label: 'Projetos', icon: FolderKanban },
-  { to: '/perfil', label: 'Perfil', icon: UserIcon },
+  { to: "/dashboard", label: "Dashboard", icon: House },
+  { to: "/projetos", label: "Projetos", icon: FolderKanban },
+  { to: "/perfil", label: "Perfil", icon: UserIcon },
 ] as const;
 
-/**
- * Sidebar escura do protótipo. A partir de md fica fixa; no celular vira gaveta
- * (controlada por isOpen) por cima do conteúdo.
- */
 export function Sidebar({ isOpen, onClose, onLogout }: SidebarProps) {
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={onClose} aria-hidden="true" />
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
       )}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-sidebar text-sidebar-foreground transition-transform',
-          'md:translate-x-0',
-          isOpen ? 'translate-x-0' : '-translate-x-full',
+          "fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-sidebar text-sidebar-foreground transition-transform",
+          "md:translate-x-0",
+          isOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Menu principal"
       >
@@ -57,10 +57,10 @@ export function Sidebar({ isOpen, onClose, onLogout }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                    : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                    : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                 )
               }
             >

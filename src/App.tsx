@@ -1,6 +1,6 @@
-import { BrowserRouter } from 'react-router';
-import { AuthProvider } from '@/contexts/AuthContext';
-import { AppRoutes } from '@/routes/AppRoutes';
+import { BrowserRouter } from "react-router";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { AppRoutes } from "@/routes/AppRoutes";
 
 function App() {
   return (

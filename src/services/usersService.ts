@@ -1,10 +1,16 @@
-import type { RegisterInput, User } from '@/types/user';
-import { mockUsersService } from './mock/users';
+import type { User } from "@/types/user";
+import { dataSource } from "./config";
+import { httpUsersService } from "./http/users";
+import { mockUsersService } from "./mock/users";
 
-/** Contrato do domínio users. As telas dependem só desta interface, nunca da implementação. */
+// O que o sistema sabe fazer com usuários. As telas só usam isto aqui.
 export type UsersService = {
-  register(input: RegisterInput): Promise<User>;
+  register(username: string, email: string, password: string): Promise<User>;
+  findByEmail(email: string): Promise<User>;
+  getById(id: string): Promise<User>;
+  update(id: string, username: string, email: string): Promise<User>;
+  changePassword(id: string, oldPassword: string, newPassword: string): Promise<void>;
 };
 
-// Sprint 1: só a implementação mock (ver config.ts).
-export const usersService: UsersService = mockUsersService;
+export const usersService: UsersService =
+  dataSource.users === "http" ? httpUsersService : mockUsersService;

@@ -37,3 +37,10 @@ export function compactErrors<K extends string>(errors: Record<K, string | undef
   }
   return result;
 }
+
+export function validateProjectName(value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return 'Informe o nome do projeto.';
+  if (v.length < 3 || v.length > 100) return 'O nome deve ter de 3 a 100 caracteres.';
+  return undefined;
+}

@@ -1,6 +1,6 @@
-/** Usuário como o frontend o guarda. A senha nunca faz parte deste tipo. */
+// Usuário logado. A senha nunca é guardada no front.
 export type User = {
-  id: string; // UUID devolvido por POST /api/v1/users
+  id: string;
   username: string;
   email: string;
 };

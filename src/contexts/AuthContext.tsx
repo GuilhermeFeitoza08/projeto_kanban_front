@@ -1,63 +1,68 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { usersService } from '@/services/usersService';
-import {
-  findRegisteredUserByEmail,
-  getSessionUser,
-  saveRegisteredUser,
-  setSessionUser,
-} from '@/services/session';
-import type { AppError } from '@/types/appError';
-import type { RegisterInput, User } from '@/types/user';
-import { AuthContext, type AuthContextValue } from './authContextValue';
+import { useEffect, useState, type ReactNode } from "react";
+import { getSessionUser, setSessionUser } from "@/services/session";
+import { usersService } from "@/services/usersService";
+import { isAppError } from "@/types/appError";
+import type { RegisterInput, User } from "@/types/user";
+import { AuthContext } from "./authContextValue";
 
 type AuthProviderProps = { children: ReactNode };
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  // Lê a sessão salva já na primeira renderização: recarregar a página mantém o login.
-  const [user, setUser] = useState<User | null>(() => getSessionUser());
+  // Começa com o usuário salvo no localStorage (se tiver), para o F5 não deslogar.
+  const [user, setUser] = useState<User | null>(getSessionUser());
 
-  const startSession = useCallback((next: User) => {
-    setSessionUser(next);
-    setUser(next);
-  }, []);
+  function saveUser(newUser: User | null) {
+    setSessionUser(newUser);
+    setUser(newUser);
+  }
 
-  // Login simulado: a API não tem endpoint de login, então só conferimos se o e-mail
-  // foi cadastrado neste navegador. A senha não é verificada (e nunca é salva).
-  const login = useCallback(
-    async (email: string) => {
-      const found = findRegisteredUserByEmail(email);
-      if (!found) throw { message: 'E-mail não cadastrado.' } satisfies AppError;
-      startSession(found);
-      return found;
-    },
-    [startSession],
-  );
-
-  const register = useCallback(
-    async (input: RegisterInput) => {
-      if (findRegisteredUserByEmail(input.email)) {
-        throw {
-          message: 'Este e-mail já está cadastrado.',
-          fieldErrors: { email: 'E-mail já cadastrado.' },
-        } satisfies AppError;
+  // Ao abrir o app, confere se o usuário salvo ainda existe no banco.
+  // Se o banco foi trocado ou recriado, o id salvo não vale mais e tudo daria erro,
+  // então deslogamos.
+  useEffect(() => {
+    const saved = getSessionUser();
+    if (!saved) return;
+    usersService.getById(saved.id).catch((error) => {
+      if (isAppError(error) && (error.status === 404 || error.status === 401)) {
+        setSessionUser(null);
+        setUser(null);
       }
-      const created = await usersService.register({ ...input, email: input.email.trim() });
-      saveRegisteredUser(created);
-      startSession(created);
-      return created;
-    },
-    [startSession],
-  );
-
-  const logout = useCallback(() => {
-    setSessionUser(null);
-    setUser(null);
+    });
   }, []);
 
-  const value = useMemo<AuthContextValue>(
-    () => ({ user, login, register, logout }),
-    [user, login, register, logout],
-  );
+  // Login simulado: a API não tem login, então só procuramos o e-mail.
+  // A senha não é conferida e nunca é salva.
+  async function login(email: string) {
+    try {
+      const found = await usersService.findByEmail(email.trim());
+      saveUser(found);
+    } catch (error) {
+      if (isAppError(error) && error.status === 404) {
+        throw { message: "E-mail não cadastrado." };
+      }
+      throw error;
+    }
+  }
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  async function register(input: RegisterInput) {
+    try {
+      const created = await usersService.register(input.username, input.email, input.password);
+      saveUser(created);
+    } catch (error) {
+      if (isAppError(error) && error.status === 409) {
+        throw { message: "Nome de usuário ou e-mail já cadastrado." };
+      }
+      throw error;
+    }
+  }
+
+  function logout() {
+    saveUser(null);
+  }
+
+  return (
+    <AuthContext.Provider value={{ user, login, register, updateUser: saveUser, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
